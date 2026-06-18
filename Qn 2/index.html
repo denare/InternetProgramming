@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assignment 11 – Weather Info Demo (jQuery AJAX)</title>
+
+  <!-- Bootstrap 5 for card & layout -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Font Awesome for icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ── Design Tokens ─────────────────────────────── */
+    :root {
+      --sky-deep:   #0b1d3a;
+      --sky-mid:    #163a6b;
+      --sky-accent: #38b6ff;
+      --sun:        #ffd166;
+      --cloud:      #e8f4fc;
+      --text-main:  #f0f6ff;
+      --text-muted: #8db4d8;
+      --card-bg:    rgba(22, 58, 107, 0.55);
+      --radius:     14px;
+      --mono:       'IBM Plex Mono', monospace;
+      --sans:       'Space Grotesk', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: linear-gradient(160deg, var(--sky-deep) 0%, #0f2e56 60%, #162d50 100%);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .page-header .badge-label {
+      display: inline-block;
+      background: var(--sky-accent);
+      color: var(--sky-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      padding: .25rem .75rem;
+      border-radius: 999px;
+      margin-bottom: .75rem;
+    }
+    .page-header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .page-header h1 span { color: var(--sky-accent); }
+    .page-header p {
+      color: var(--text-muted);
+      font-size: .95rem;
+      margin-top: .4rem;
+    }
+
+    /* ── Search box ───────────────────────────────── */
+    .search-wrap {
+      max-width: 480px;
+      margin: 0 auto 2rem;
+      display: flex;
+      gap: .6rem;
+    }
+    .search-wrap input {
+      flex: 1;
+      background: rgba(255,255,255,.08);
+      border: 1.5px solid rgba(56,182,255,.3);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: var(--sans);
+      font-size: 1rem;
+      padding: .65rem 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-wrap input::placeholder { color: var(--text-muted); }
+    .search-wrap input:focus { border-color: var(--sky-accent); }
+    .search-wrap button {
+      background: var(--sky-accent);
+      border: none;
+      border-radius: var(--radius);
+      color: var(--sky-deep);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: .95rem;
+      padding: .65rem 1.3rem;
+      cursor: pointer;
+      transition: opacity .15s, transform .15s;
+      white-space: nowrap;
+    }
+    .search-wrap button:hover { opacity: .88; transform: translateY(-1px); }
+    .search-wrap button:active { transform: translateY(0); }
+
+    /* ── Loading Spinner ──────────────────────────── */
+    #loading {
+      display: none;
+      text-align: center;
+      margin: 1.2rem 0;
+    }
+    .spinner-ring {
+      width: 44px; height: 44px;
+      border: 3px solid rgba(56,182,255,.2);
+      border-top-color: var(--sky-accent);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading p {
+      margin-top: .5rem;
+      color: var(--text-muted);
+      font-size: .85rem;
+      font-family: var(--mono);
+    }
+
+    /* ── Weather Card ─────────────────────────────── */
+    #weather-card {
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid rgba(56,182,255,.18);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      padding: 2rem 2rem 1.6rem;
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+    }
+    .city-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .city-country {
+      color: var(--text-muted);
+      font-size: .85rem;
+      margin-top: .1rem;
+    }
+    .weather-icon {
+      font-size: 3rem;
+      line-height: 1;
+    }
+    .temp-row {
+      display: flex;
+      align-items: baseline;
+      gap: .4rem;
+      margin-bottom: .5rem;
+    }
+    .temp-value {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--sun);
+      line-height: 1;
+    }
+    .temp-unit {
+      font-size: 1.4rem;
+      color: var(--text-muted);
+    }
+    .description {
+      font-size: 1rem;
+      color: var(--sky-accent);
+      text-transform: capitalize;
+      margin-bottom: 1.4rem;
+    }
+    .divider { border-color: rgba(56,182,255,.15); margin-bottom: 1.2rem; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: .8rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .stat-label {
+      font-size: .72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-top: .15rem;
+    }
+    .fetched-note {
+      text-align: center;
+      margin-top: 1.2rem;
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Error box ────────────────────────────────── */
+    #error-box {
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(220,53,69,.12);
+      border: 1px solid rgba(220,53,69,.35);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      color: #ff8a95;
+      font-size: .9rem;
+    }
+
+    /* ── Written Explanation Section ─────────────── */
+    .explanation-section {
+      max-width: 720px;
+      margin: 3.5rem auto 0;
+    }
+    .section-eyebrow {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--sky-accent);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+    .explanation-section h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text-main);
+    }
+    .exp-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(56,182,255,.12);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .exp-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--sky-accent);
+      margin-bottom: .6rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .exp-block p, .exp-block li {
+      font-size: .9rem;
+      color: #c5daf0;
+      line-height: 1.7;
+    }
+    .exp-block ul { padding-left: 1.2rem; }
+    .exp-block li { margin-bottom: .3rem; }
+    .code-chip {
+      background: rgba(56,182,255,.12);
+      border: 1px solid rgba(56,182,255,.25);
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: .82rem;
+      padding: .05rem .4rem;
+      color: var(--sky-accent);
+    }
+    .compare-table { width: 100%; border-collapse: collapse; margin-top: .8rem; font-size: .85rem; }
+    .compare-table th {
+      background: rgba(56,182,255,.1);
+      color: var(--sky-accent);
+      font-family: var(--mono);
+      padding: .5rem .8rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    .compare-table td {
+      padding: .5rem .8rem;
+      color: #c5daf0;
+      border-top: 1px solid rgba(56,182,255,.1);
+    }
+    .compare-table tr:hover td { background: rgba(56,182,255,.05); }
+    .marks-badge {
+      display: inline-block;
+      background: rgba(255,209,102,.12);
+      border: 1px solid rgba(255,209,102,.3);
+      color: var(--sun);
+      font-family: var(--mono);
+      font-size: .72rem;
+      padding: .2rem .6rem;
+      border-radius: 999px;
+      margin-left: .5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     PRACTICAL PART (15 marks)
+══════════════════════════════════════════════ -->
+
+<div class="page-header">
+  <h1>Weather Info <span>Demo</span></h1>
+  <p>Type a city name and click "Get Info" to fetch weather data via AJAX.</p>
+</div>
+
+<!-- Search Box -->
+<div class="search-wrap">
+  <input type="text" id="city-input" placeholder="e.g. Dodoma, Dar es Salaam, London…" />
+  <button id="get-btn"><i class="fa fa-cloud-sun me-1"></i> Get Info</button>
+</div>
+
+<!-- Loading Animation (jQuery fadeIn / fadeOut) -->
+<div id="loading">
+  <div class="spinner-ring"></div>
+  <p>Fetching weather data…</p>
+</div>
+
+<!-- Error Box -->
+<div id="error-box">
+  <i class="fa fa-circle-exclamation me-2"></i>
+  <span id="error-msg">City not found. Try another name.</span>
+</div>
+
+<!-- Weather Result Card (Bootstrap card styled custom) -->
+<div id="weather-card">
+  <div class="card-top">
+    <div>
+      <div class="city-name" id="res-city">—</div>
+      <div class="city-country" id="res-country">—</div>
+    </div>
+    <div class="weather-icon" id="res-icon">🌤</div>
+  </div>
+  <div class="temp-row">
+    <div class="temp-value" id="res-temp">—</div>
+    <div class="temp-unit">°C</div>
+  </div>
+  <div class="description" id="res-desc">—</div>
+  <hr class="divider"/>
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-value" id="res-humidity">—</div>
+      <div class="stat-label"><i class="fa fa-droplet"></i> Humidity</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="res-wind">—</div>
+      <div class="stat-label"><i class="fa fa-wind"></i> Wind km/h</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="res-feels">—</div>
+      <div class="stat-label"><i class="fa fa-thermometer-half"></i> Feels like</div>
+    </div>
+  </div>
+  <div class="fetched-note" id="fetched-note">via mock JSON · <span id="fetch-time"></span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     WRITING PART (10 marks)
+══════════════════════════════════════════════ -->
+<div class="explanation-section">
+  <div class="section-eyebrow">Writing Part</div>
+  <!-- <h2>AJAX Explained — So Anyone Can Understand
+    <span class="marks-badge">;</span>
+  </h2> -->
+
+  <!-- Block 1: What is AJAX -->
+  <div class="exp-block">
+    <h3><i class="fa fa-bolt"></i> What is AJAX and Why is it Useful?</h3>
+    <p>
+      <strong>AJAX</strong> stands for <em>Asynchronous JavaScript And XML</em>. 
+      The word "asynchronous" is the key — it means your web page can talk to a server 
+      <strong>in the background</strong>, without freezing or reloading the whole page.
+    </p>
+    <br/>
+    <p>
+      <strong>Simple analogy:</strong> Imagine you are at a restaurant. Old-style web pages 
+      worked like this — you had to walk back to the kitchen yourself every time you wanted 
+      anything, and nobody could eat until you returned. AJAX is like having a waiter: 
+      you place an order (send a request), continue eating (the page stays interactive), 
+      and the food arrives when it is ready (data loads in the background).
+    </p>
+    <br/>
+    <p><strong>Why AJAX is useful:</strong></p>
+    <ul>
+      <li><strong>No full page reload</strong> — only the part that needs updating changes (e.g. just the weather card above).</li>
+      <li><strong>Faster user experience</strong> — the page stays alive while data loads.</li>
+      <li><strong>Real-time features</strong> — live search, chat messages, stock prices, and notifications all rely on AJAX.</li>
+      <li><strong>Less bandwidth</strong> — you transfer only the data you need, not the entire page HTML again.</li>
+    </ul>
+    <br/>
+    <p>
+      In this assignment, when you click <em>"Get Info"</em>, AJAX sends a silent request to 
+      the data source. While it waits, a loading spinner appears. When data arrives, 
+      jQuery updates the weather card — all without refreshing the page.
+    </p>
+  </div>
+
+  <!-- Block 2: Difference between $.get, $.post, $.ajax -->
+  <div class="exp-block">
+    <h3><i class="fa fa-code-compare"></i> Difference Between <code class="code-chip">$.get()</code>, <code class="code-chip">$.post()</code>, and <code class="code-chip">$.ajax()</code></h3>
+    <p>
+      jQuery gives us three ways to make AJAX requests. Think of them as three tools — 
+      a spoon, a fork, and a Swiss Army knife:
+    </p>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>What it does</th>
+          <th>When to use</th>
+          <th>Control level</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="code-chip">$.get()</code></td>
+          <td>Fetches (reads) data from a URL using the HTTP GET method.</td>
+          <td>Loading data, reading a JSON file, weather lookup, search results.</td>
+          <td>Simple — few options</td>
+        </tr>
+        <tr>
+          <td><code class="code-chip">$.post()</code></td>
+          <td>Sends data to a server using HTTP POST (data goes in the request body, not the URL).</td>
+          <td>Submitting a form, creating a new record (e.g. registering a user).</td>
+          <td>Simple — few options</td>
+        </tr>
+        <tr>
+          <td><code class="code-chip">$.ajax()</code></td>
+          <td>The full, configurable version. You can set method, headers, data type, timeout, error handling, and more.</td>
+          <td>Any advanced request — PUT, DELETE, custom headers (e.g. API tokens), cross-origin requests.</td>
+          <td>Full control</td>
+        </tr>
+      </tbody>
+    </table>
+    <br/>
+    <p><strong>Code comparison:</strong></p>
+    <br/>
+    <p><code class="code-chip">$.get()</code> — shortest, just a URL and a callback:</p>
+    <pre style="background:rgba(0,0,0,.3);border-radius:8px;padding:.9rem;font-family:var(--mono);font-size:.8rem;color:#a8d8ff;overflow-x:auto;margin:.5rem 0;">
+$.get("data/weather.json", function(data) {
+    console.log(data); // runs when data arrives
+});</pre>
+
+    <p><code class="code-chip">$.post()</code> — sends data to the server:</p>
+    <pre style="background:rgba(0,0,0,.3);border-radius:8px;padding:.9rem;font-family:var(--mono);font-size:.8rem;color:#a8d8ff;overflow-x:auto;margin:.5rem 0;">
+$.post("submit.php", { name: "Denis", city: "Dodoma" }, function(response) {
+    console.log(response);
+});</pre>
+
+    <p><code class="code-chip">$.ajax()</code> — full control:</p>
+    <pre style="background:rgba(0,0,0,.3);border-radius:8px;padding:.9rem;font-family:var(--mono);font-size:.8rem;color:#a8d8ff;overflow-x:auto;margin:.5rem 0;">
+$.ajax({
+    url: "data/weather.json",
+    method: "GET",          // or POST, PUT, DELETE
+    dataType: "json",
+    timeout: 5000,          // stop waiting after 5 seconds
+    success: function(data) {
+        console.log("Success:", data);
+    },
+    error: function(err) {
+        console.log("Error:", err.status);
+    }
+});</pre>
+    <p>
+      <strong>Summary:</strong> Use <span class="code-chip">$.get()</span> and 
+      <span class="code-chip">$.post()</span> for quick, simple tasks. 
+      Use <span class="code-chip">$.ajax()</span> when you need custom headers, 
+      error handling, timeouts, or other HTTP methods like PUT or DELETE.
+    </p>
+  </div>
+
+  <!-- Block 3: How THIS code works -->
+  <div class="exp-block">
+    <h3><i class="fa fa-gears"></i> How This Page Works (Step by Step)</h3>
+    <ul>
+      <li><strong>Step 1:</strong> You type a city name and click <em>"Get Info"</em>. jQuery listens for that click with <span class="code-chip">$("#get-btn").on("click", ...)</span>.</li>
+      <li><strong>Step 2:</strong> The loading spinner <em>fades in</em> using <span class="code-chip">$("#loading").fadeIn()</span>.</li>
+      <li><strong>Step 3:</strong> <span class="code-chip">$.ajax()</span> fires and requests weather data. Here we use <strong>hardcoded mock JSON</strong> (simulating a real API response) so no API key is needed.</li>
+      <li><strong>Step 4:</strong> When data arrives, the spinner <em>fades out</em> using <span class="code-chip">$("#loading").fadeOut()</span>.</li>
+      <li><strong>Step 5:</strong> The weather card <em>fades in</em> and jQuery fills in city, temperature, description, humidity, and wind speed.</li>
+      <li><strong>Step 6:</strong> If the city isn't in our mock data, an error message appears instead.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- jQuery CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  MOCK DATA (simulates a real weather API response)
+//  In production you'd call: https://api.openweathermap.org/...
+// ══════════════════════════════════════════════════════════════
+const mockWeatherDB = {
+  "dodoma": {
+    city: "Dodoma", country: "Tanzania 🇹🇿",
+    temp: 28, feels_like: 30, description: "sunny with light breeze",
+    humidity: "42%", wind: 14, icon: "☀️"
+  },
+  "dar es salaam": {
+    city: "Dar es Salaam", country: "Tanzania 🇹🇿",
+    temp: 31, feels_like: 35, description: "hot and humid, partly cloudy",
+    humidity: "78%", wind: 18, icon: "⛅"
+  },
+  "mwanza": {
+    city: "Mwanza", country: "Tanzania 🇹🇿",
+    temp: 26, feels_like: 27, description: "mild, lake breeze",
+    humidity: "62%", wind: 22, icon: "🌤"
+  },
+  "london": {
+    city: "London", country: "United Kingdom 🇬🇧",
+    temp: 14, feels_like: 11, description: "overcast and drizzly",
+    humidity: "85%", wind: 28, icon: "🌧"
+  },
+  "nairobi": {
+    city: "Nairobi", country: "Kenya 🇰🇪",
+    temp: 21, feels_like: 20, description: "cool and cloudy",
+    humidity: "70%", wind: 12, icon: "🌥"
+  },
+  "dubai": {
+    city: "Dubai", country: "UAE 🇦🇪",
+    temp: 42, feels_like: 47, description: "extremely hot, dry",
+    humidity: "25%", wind: 10, icon: "🔥"
+  },
+  "new york": {
+    city: "New York", country: "USA 🇺🇸",
+    temp: 22, feels_like: 23, description: "clear skies, pleasant",
+    humidity: "55%", wind: 20, icon: "🌇"
+  }
+};
+
+// ══════════════════════════════════════════════════════════════
+//  jQuery AJAX logic — runs when DOM is ready
+// ══════════════════════════════════════════════════════════════
+$(document).ready(function () {
+
+  // Helper: simulate an AJAX call using $.ajax()
+  // We use a fake deferred (setTimeout) to mimic network latency
+  function fetchWeather(city) {
+    return $.ajax({
+      url: "#",             // no real URL needed for mock
+      method: "GET",
+      dataType: "json",
+      // We override the ajax transport to return mock data instantly
+      // This is the clean way to simulate $.ajax with local data
+      beforeSend: function (xhr) {
+        xhr.abort();        // immediately abort the real HTTP attempt
+      }
+    }).then(null, function () {
+      // Return a custom Deferred so we can fake async
+      var deferred = $.Deferred();
+      setTimeout(function () {
+        var key = city.trim().toLowerCase();
+        var result = mockWeatherDB[key];
+        if (result) {
+          deferred.resolve(result);
+        } else {
+          deferred.reject({ status: 404, message: "City not found" });
+        }
+      }, 1200); // 1.2 s delay simulates real network
+      return deferred.promise();
+    });
+  }
+
+  // ── Main button click ──────────────────────────────────────
+  $("#get-btn").on("click", function () {
+    var city = $("#city-input").val();
+    if (!city.trim()) {
+      $("#city-input").focus();
+      return;
+    }
+
+    // Reset UI
+    $("#weather-card").hide();
+    $("#error-box").hide();
+
+    // Show loading animation using jQuery .fadeIn()
+    $("#loading").fadeIn(200);
+
+    fetchWeather(city)
+      .done(function (data) {
+        // Hide loading with .fadeOut()
+        $("#loading").fadeOut(200, function () {
+
+          // Populate the Bootstrap card
+          $("#res-city").text(data.city);
+          $("#res-country").text(data.country);
+          $("#res-icon").text(data.icon);
+          $("#res-temp").text(data.temp);
+          $("#res-desc").text(data.description);
+          $("#res-humidity").text(data.humidity);
+          $("#res-wind").text(data.wind);
+          $("#res-feels").text(data.feels_like + "°C");
+          $("#fetch-time").text(new Date().toLocaleTimeString());
+
+          // Show card with .fadeIn()
+          $("#weather-card").fadeIn(400);
+        });
+      })
+      .fail(function () {
+        $("#loading").fadeOut(200, function () {
+          $("#error-msg").text('City "' + city + '" not found. Try: Dodoma, Dar es Salaam, Nairobi, London, Dubai, New York.');
+          $("#error-box").fadeIn(300);
+        });
+      });
+  });
+
+  // Allow pressing Enter to trigger search
+  $("#city-input").on("keypress", function (e) {
+    if (e.which === 13) $("#get-btn").trigger("click");
+  });
+
+});
+</script>
+
+</body>
+</html>
