@@ -474,19 +474,7 @@ $.ajax({
     </p>
   </div>
 
-  <!-- Block 3: How THIS code works -->
-  <div class="exp-block">
-    <h3><i class="fa fa-gears"></i> How This Page Works (Step by Step)</h3>
-    <ul>
-      <li><strong>Step 1:</strong> You type a city name and click <em>"Get Info"</em>. jQuery listens for that click with <span class="code-chip">$("#get-btn").on("click", ...)</span>.</li>
-      <li><strong>Step 2:</strong> The loading spinner <em>fades in</em> using <span class="code-chip">$("#loading").fadeIn()</span>.</li>
-      <li><strong>Step 3:</strong> <span class="code-chip">$.ajax()</span> fires and requests weather data. Here we use <strong>hardcoded mock JSON</strong> (simulating a real API response) so no API key is needed.</li>
-      <li><strong>Step 4:</strong> When data arrives, the spinner <em>fades out</em> using <span class="code-chip">$("#loading").fadeOut()</span>.</li>
-      <li><strong>Step 5:</strong> The weather card <em>fades in</em> and jQuery fills in city, temperature, description, humidity, and wind speed.</li>
-      <li><strong>Step 6:</strong> If the city isn't in our mock data, an error message appears instead.</li>
-    </ul>
-  </div>
-</div>
+
 
 <!-- jQuery CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
