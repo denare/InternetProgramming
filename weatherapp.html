@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Region & District Selector - CP 221 Test 2</title>
+    <!-- Include jQuery from CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 50px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header .logo {
+            font-size: 3rem;
+            margin-bottom: 5px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group label .required {
+            color: #dc3545;
+            margin-left: 3px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #2c3e50;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            appearance: none;
+            /* Custom dropdown arrow */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c757d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            background-color: white;
+        }
+
+        .form-group select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: #e9ecef;
+        }
+
+        .form-group select option {
+            padding: 8px;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+            display: block;
+        }
+
+        /* Selected Display */
+        .selection-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .selection-display.visible {
+            display: block;
+        }
+
+        .selection-display p {
+            margin: 3px 0;
+            color: #2c3e50;
+        }
+
+        .selection-display .label-text {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .selection-display .value-text {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        /* Reset Button */
+        .btn-reset {
+            width: 100%;
+            padding: 12px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-reset:active {
+            transform: scale(0.98);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 576px) {
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Animation for dropdown update */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group select.updated {
+            animation: slideDown 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="logo">📍</div>
+            <h1>Region & District Selector</h1>
+            <p class="subtitle">Select a region to view its districts</p>
+        </div>
+
+        <!-- Region Dropdown -->
+        <div class="form-group">
+            <label for="regionSelect">
+                Select Region <span class="required">*</span>
+            </label>
+            <select id="regionSelect">
+                <!-- Placeholder option - selected by default -->
+                <option value="">-- Select a Region --</option>
+                <!-- Options will be populated by jQuery -->
+            </select>
+        </div>
+
+        <!-- District Dropdown -->
+        <div class="form-group">
+            <label for="districtSelect">
+                Select District <span class="required">*</span>
+            </label>
+            <select id="districtSelect" disabled>
+                <!-- Placeholder option -->
+                <option value="">-- Select a District --</option>
+            </select>
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-message" id="statusMessage">
+            <!-- Dynamic content -->
+        </div>
+
+        <!-- Selection Display -->
+        <div class="selection-display" id="selectionDisplay">
+            <p><span class="label-text">Selected Region:</span> <span class="value-text" id="displayRegion">-</span></p>
+            <p><span class="label-text">Selected District:</span> <span class="value-text" id="displayDistrict">-</span></p>
+        </div>
+
+        <!-- Reset Button -->
+        <button class="btn-reset" id="resetBtn">
+            <i class="fas fa-undo-alt"></i> Reset Selection
+        </button>
+    </div>
+
+    <!-- Font Awesome for icons (optional, for better UI) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <script>
+        /**
+         * ============================================
+         * DATA - Regions and their districts
+         * ============================================
+         * This is the provided data structure:
+         * - regions: array of region names
+         * - districtMap: object mapping each region to its districts
+         */
+        var regions = ['Tanga', 'Dodoma'];
+        
+        var districtMap = {
+            'Tanga': ['Muheza', 'Korogwe', 'Pangani'],
+            'Dodoma': ['Dodoma Urban', 'Bahi', 'Chamwino']
+        };
+
+        /**
+         * ============================================
+         * DOCUMENT READY - Wait for DOM to be fully loaded
+         * ============================================
+         * $(document).ready() ensures our code runs only after
+         * the HTML structure is completely loaded in the browser.
+         * This prevents errors from trying to access elements
+         * that haven't been created yet.
+         */
+        $(document).ready(function() {
+
+            /**
+             * ============================================
+             * STEP 1: Populate the Region Dropdown
+             * ============================================
+             * We use jQuery to dynamically add <option> elements
+             * to the region dropdown based on the 'regions' array.
+             * 
+             * .each() - jQuery method that iterates over an array
+             * .append() - adds content to the end of the selected element
+             */
+            $.each(regions, function(index, region) {
+                // Create an <option> element for each region
+                // .append() adds this option to the region select
+                $('#regionSelect').append('<option value="' + region + '">' + region + '</option>');
+            });
+
+            /**
+             * ============================================
+             * STEP 2: Event Listener - Region Change
+             * ============================================
+             * When a user selects a region from the dropdown,
+             * this event handler is triggered.
+             * 
+             * .on('change', function() {...}) - attaches a change event listener
+             * $(this) - refers to the element that triggered the event (#regionSelect)
+             * .val() - gets the current selected value of the dropdown
+             */
+            $('#regionSelect').on('change', function() {
+                // Get the selected region value
+                var selectedRegion = $(this).val();
+                
+                // Get reference to the district dropdown
+                var $districtSelect = $('#districtSelect');
+                
+                // Get the status message element
+                var $statusMessage = $('#statusMessage');
+                
+                // Clear any existing status message classes
+                $statusMessage.removeClass('info success warning').hide();
+
+                /**
+                 * ============================================
+                 * STEP 3: Check if a region is selected
+                 * ============================================
+                 * If no region is selected (empty value), we:
+                 * 1. Disable the district dropdown
+                 * 2. Show a placeholder option
+                 * 3. Display a message to the user
+                 */
+                if (selectedRegion === '') {
+                    // Disable the district dropdown
+                    // .prop('disabled', true) - disables the select element
+                    $districtSelect.prop('disabled', true);
+                    
+                    // Clear existing options and add placeholder
+                    // .empty() - removes all child elements
+                    // .append() - adds the placeholder option
+                    $districtSelect.empty().append('<option value="">-- Select a District --</option>');
+                    
+                    // Show info message
+                    $statusMessage
+                        .addClass('info')
+                        .html('<i class="fas fa-info-circle"></i> Please select a region first.')
+                        .fadeIn(300);
+                    
+                    // Hide selection display
+                    $('#selectionDisplay').removeClass('visible');
+                    
+                    return; // Exit the function early
+                }
+
+                /**
+                 * ============================================
+                 * STEP 4: Get districts for the selected region
+                 * ============================================
+                 * We use the selected region as a key to look up
+                 * the corresponding districts from the districtMap object.
+                 */
+                var districts = districtMap[selectedRegion];
+                
+                // Check if districts exist for this region (should always exist with our data)
+                if (districts) {
+                    // Clear existing options from district dropdown
+                    $districtSelect.empty();
+                    
+                    // Add a placeholder option as the first item
+                    $districtSelect.append('<option value="">-- Select a District --</option>');
+                    
+                    // Add each district as an option
+                    // Using .each() to iterate over the districts array
+                    $.each(districts, function(index, district) {
+                        $districtSelect.append('<option value="' + district + '">' + district + '</option>');
+                    });
+                    
+                    // Enable the district dropdown
+                    // .prop('disabled', false) - enables the select element
+                    $districtSelect.prop('disabled', false);
+                    
+                    // Add animation class for visual feedback
+                    // .addClass() - adds a CSS class for the slide-down animation
+                    $districtSelect.addClass('updated');
+                    
+                    // Remove the animation class after the animation completes
+                    setTimeout(function() {
+                        $districtSelect.removeClass('updated');
+                    }, 300);
+                    
+                    // Show success message
+                    $statusMessage
+                        .addClass('success')
+                        .html('<i class="fas fa-check-circle"></i> ' + districts.length + ' district(s) loaded for ' + selectedRegion)
+                        .fadeIn(300);
+                    
+                    // Update the selection display
+                    $('#displayRegion').text(selectedRegion);
+                    $('#displayDistrict').text('Please select a district');
+                    $('#selectionDisplay').addClass('visible');
+                    
+                } else {
+                    // This should not happen with our data, but handle it just in case
+                    $districtSelect.empty().append('<option value="">-- No districts found --</option>');
+                    $districtSelect.prop('disabled', true);
+                    
+                    $statusMessage
+                        .addClass('warning')
+                        .html('<i class="fas fa-exclamation-triangle"></i> No districts found for ' + selectedRegion)
+                        .fadeIn(300);
+                }
+            });
+
+            /**
+             * ============================================
+             * STEP 5: Event Listener - District Change
+             * ============================================
+             * When a user selects a district, update the display.
+             */
+            $('#districtSelect').on('change', function() {
+                var selectedDistrict = $(this).val();
+                
+                if (selectedDistrict !== '') {
+                    // Update the display with the selected district
+                    $('#displayDistrict').text(selectedDistrict);
+                    
+                    // Show selection display with animation
+                    $('#selectionDisplay').addClass('visible');
+                    
+                    // Show a brief success message
+                    var $statusMessage = $('#statusMessage');
+                    $statusMessage
+                        .removeClass('info success warning')
+                        .addClass('success')
+                        .html('<i class="fas fa-check-circle"></i> You selected: ' + selectedDistrict)
+                        .fadeIn(300);
+                }
+            });
+
+            /**
+             * ============================================
+             * STEP 6: Reset Button Functionality
+             * ============================================
+             * Resets both dropdowns to their initial state.
+             */
+            $('#resetBtn').on('click', function() {
+                // Reset region dropdown to placeholder
+                $('#regionSelect').val('');
+                
+                // Reset district dropdown
+                var $districtSelect = $('#districtSelect');
+                $districtSelect.empty().append('<option value="">-- Select a District --</option>');
+                $districtSelect.prop('disabled', true);
+                
+                // Clear status message
+                var $statusMessage = $('#statusMessage');
+                $statusMessage
+                    .removeClass('info success warning')
+                    .hide();
+                
+                // Hide selection display
+                $('#selectionDisplay').removeClass('visible');
+                
+                // Add a brief flash effect to show reset
+                $('.form-container').css('transition', 'all 0.2s ease')
+                    .animate({ backgroundColor: '#f8f9fa' }, 200)
+                    .animate({ backgroundColor: 'white' }, 400);
+            });
+
+            /**
+             * ============================================
+             * STEP 7: Trigger Initial State
+             * ============================================
+             * On page load, set the district dropdown to disabled
+             * with the placeholder option. This ensures the UI
+             * starts in a clean state.
+             */
+            // Disable district dropdown initially
+            $('#districtSelect').prop('disabled', true);
+            
+            // Show initial message
+            $('#statusMessage')
+                .addClass('info')
+                .html('<i class="fas fa-info-circle"></i> Select a region to load districts.')
+                .fadeIn(300);
+
+            /**
+             * ============================================
+             * EXTRA: Keyboard Support
+             * ============================================
+             * Press 'R' to reset the form
+             */
+            $(document).on('keydown', function(e) {
+                if (e.key === 'r' || e.key === 'R') {
+                    if (!e.ctrlKey && !e.metaKey) {
+                        $('#resetBtn').click();
+                        e.preventDefault();
+                    }
+                }
+            });
+
+            /**
+             * ============================================
+             * CONSOLE LOG FOR DEBUGGING
+             * ============================================
+             * Helpful for seeing the state of the data
+             */
+            console.log('Region & District Selector initialized!');
+            console.log('Available Regions:', regions);
+            console.log('District Map:', districtMap);
+
+        }); // End of $(document).ready()
+    </script>
+
+</body>
+</html>
