@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Slide Presentation</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        #presentation {
+            width: 700px;
+            height: 400px;
+            margin: 20px auto;
+            border: 2px solid #333;
+            border-radius: 12px;
+            background-color: white;
+            box-shadow: 0 0 12px gray;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            font-size: 40px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide:nth-child(1) {
+            background-color: lightblue;
+        }
+
+        .slide:nth-child(2) {
+            background-color: lightgreen;
+        }
+
+        .slide:nth-child(3) {
+            background-color: lightcoral;
+        }
+
+        .slide:nth-child(4) {
+            background-color: lightsalmon;
+        }
+
+        #status {
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        #controls,
+        #indicators {
+            margin: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button.active {
+            background-color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>JavaScript Slide Presentation</h1>
+
+    <div id="presentation">
+
+        <div class="slide">
+            Slide 1: Welcome 🚀
+        </div>
+
+        <div class="slide">
+            Slide 2: HTML & CSS 🌐
+        </div>
+
+        <div class="slide">
+            Slide 3: JavaScript ⚡
+        </div>
+
+        <div class="slide">
+            Slide 4: Thank You 🎉
+        </div>
+
+    </div>
+
+
+    <div id="status"></div>
+
+
+    <div id="controls">
+        <button onclick="changeSlide(-1)">
+            Previous
+        </button>
+
+        <button onclick="changeSlide(1)">
+            Next
+        </button>
+
+        <button onclick="startAutoPlay()">
+            Start Auto Play
+        </button>
+
+        <button onclick="stopAutoPlay()">
+            Stop Auto Play
+        </button>
+    </div>
+
+
+    <div id="indicators">
+
+        <button onclick="goToSlide(0)">
+            1
+        </button>
+
+        <button onclick="goToSlide(1)">
+            2
+        </button>
+
+        <button onclick="goToSlide(2)">
+            3
+        </button>
+
+        <button onclick="goToSlide(3)">
+            4
+        </button>
+
+    </div>
+
+
+<script>
+
+    var currentSlide = 0;
+    var autoPlayTimer = null;
+
+
+    function initializePresentation() {
+
+        showSlide(currentSlide);
+
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "ArrowRight") {
+                changeSlide(1);
+            }
+
+
+            if (event.key === "ArrowLeft") {
+                changeSlide(-1);
+            }
+
+        });
+
+    }
+
+
+
+    function showSlide(index) {
+
+        var slides = document.getElementsByClassName("slide");
+
+        var buttons = document.querySelectorAll("#indicators button");
+
+
+        // Handle looping
+        if (index >= slides.length) {
+
+            currentSlide = 0;
+
+        } 
+        
+        else if (index < 0) {
+
+            currentSlide = slides.length - 1;
+
+        } 
+        
+        else {
+
+            currentSlide = index;
+
+        }
+
+
+
+        // Hide all slides
+        for (var i = 0; i < slides.length; i++) {
+
+            slides[i].style.display = "none";
+
+
+            var video = slides[i].querySelector("video");
+
+            if(video){
+
+                video.pause();
+
+            }
+
+        }
+
+
+
+        // Show current slide
+        slides[currentSlide].style.display = "flex";
+
+
+
+        // Remove active indicator
+        for(var j = 0; j < buttons.length; j++){
+
+            buttons[j].classList.remove("active");
+
+        }
+
+
+
+        // Add active indicator
+
+        if(buttons[currentSlide]){
+
+            buttons[currentSlide].classList.add("active");
+
+        }
+
+
+
+        document.getElementById("status").innerHTML =
+        "Slide " + (currentSlide + 1) + " of " + slides.length;
+
+    }
+
+
+
+
+
+    function changeSlide(direction){
+
+        showSlide(currentSlide + direction);
+
+    }
+
+
+
+
+
+    function goToSlide(index){
+
+        showSlide(index);
+
+    }
+
+
+
+
+
+    function startAutoPlay(){
+
+        stopAutoPlay();
+
+
+        autoPlayTimer = setInterval(function(){
+
+            changeSlide(1);
+
+        },5000);
+
+    }
+
+
+
+
+
+    function stopAutoPlay(){
+
+        clearInterval(autoPlayTimer);
+
+    }
+
+
+
+
+
+    // Start presentation when page loads
+    window.onload = initializePresentation;
+
+
+</script>
+
+
+</body>
+</html>

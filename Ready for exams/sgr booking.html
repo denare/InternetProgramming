@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tanzania Railway Booking</title>
+
+  <style>
+    body {
+      color: blue;
+      font-size: 2em;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
+
+    header {
+      background-image: url("background.png");
+      background-size: cover;
+      background-position: top left;
+      padding: 40px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-weight: bold;
+      color: white;
+    }
+
+    form {
+      width: 60%;
+      margin: 30px auto;
+      padding: 20px;
+      border: 2px solid blue;
+      border-radius: 10px;
+      background-color: #f9f9f9;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid blue;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      width: 100%;
+      background-color: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: darkblue;
+    }
+
+    #fareDisplay {
+      margin-top: 20px;
+      font-weight: bold;
+      color: green;
+    }
+
+    footer {
+      background-color: black;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+    }
+
+    @media screen and (max-width: 768px) {
+      form {
+        width: 90%;
+      }
+
+      body {
+        font-size: 1.2em;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Tanzania Railway Company</h1>
+  </header>
+
+  <form onsubmit="submitBooking(event)">
+    <label>First Name</label>
+    <input type="text" id="firstName">
+
+    <label>Middle Name</label>
+    <input type="text" id="middleName">
+
+    <label>Surname</label>
+    <input type="text" id="surname">
+
+    <label>Age</label>
+    <input type="number" id="age">
+
+    <label>Gender</label>
+    <select id="gender">
+      <option value="">-- Select Gender --</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+
+    <label>National Identification Number</label>
+    <input type="text" id="nin">
+
+    <label>Email Address</label>
+    <input type="email" id="email">
+
+    <label>Phone Number</label>
+    <input type="text" id="phone">
+
+    <label>Carriage Category</label>
+    <select id="category" onchange="updateFare()">
+      <option value="">-- Select Category --</option>
+      <option value="40000">Economy Class - Tsh 40,000</option>
+      <option value="80000">Business Class - Tsh 80,000</option>
+      <option value="120000">Royal Class - Tsh 120,000</option>
+    </select>
+
+    <p id="fareDisplay">Selected Fare: Tsh 0</p>
+
+    <button type="submit">Confirm Booking</button>
+  </form>
+
+  <footer>
+    @2026, All Rights Reserved.
+  </footer>
+
+  <script>
+    function updateFare() {
+      var category = document.getElementById("category");
+      var fare = category.value;
+
+      if (fare === "") {
+        document.getElementById("fareDisplay").innerHTML = "Selected Fare: Tsh 0";
+      } else {
+        document.getElementById("fareDisplay").innerHTML =
+          "Selected Fare: Tsh " + Number(fare).toLocaleString();
+      }
+    }
+
+    function submitBooking(event) {
+      event.preventDefault();
+
+      var firstName = document.getElementById("firstName").value;
+      var middleName = document.getElementById("middleName").value;
+      var surname = document.getElementById("surname").value;
+      var age = document.getElementById("age").value;
+      var gender = document.getElementById("gender").value;
+      var nin = document.getElementById("nin").value;
+      var email = document.getElementById("email").value;
+      var phone = document.getElementById("phone").value;
+      var category = document.getElementById("category").value;
+
+      if (
+        firstName === "" ||
+        middleName === "" ||
+        surname === "" ||
+        age === "" ||
+        gender === "" ||
+        nin === "" ||
+        email === "" ||
+        phone === "" ||
+        category === ""
+      ) {
+        alert("Please fill in all fields before submitting.");
+        return;
+      }
+
+      alert("Booking completed successfully.");
+    }
+  </script>
+
+</body>
+</html>
