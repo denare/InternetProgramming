@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>To-Do List App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background-color: #f4f4f4;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    section {
+      width: 500px;
+      margin: auto;
+      background-color: white;
+      padding: 20px;
+      border: 1px solid #ccc;
+    }
+
+    input {
+      padding: 8px;
+      width: 70%;
+      border: 1px solid #999;
+    }
+
+    button {
+      padding: 8px 12px;
+      background-color: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: darkgreen;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+  </style>
+</head>
+
+<body>
+
+  <section>
+    <h2>Personal To-Do List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter task description">
+    <button onclick="addTodoItem()">Add</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Done</th>
+          <th>Task</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="list-items"></tbody>
+    </table>
+  </section>
+
+  <script>
+    function addTodoItem() {
+      var taskInput = document.getElementById("taskInput");
+      var taskDescription = taskInput.value;
+
+      if (taskDescription === "") {
+        alert("Please enter a task description.");
+        return;
+      }
+
+      var tableBody = document.getElementById("list-items");
+
+      var row = document.createElement("tr");
+
+      var checkboxCell = document.createElement("td");
+      var taskCell = document.createElement("td");
+      var deleteCell = document.createElement("td");
+
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.onclick = function () {
+        completeTask(this);
+      };
+
+      var taskText = document.createElement("span");
+      taskText.innerHTML = taskDescription;
+
+      var deleteButton = document.createElement("button");
+      deleteButton.innerHTML = "Delete";
+      deleteButton.onclick = function () {
+        deleteItem(this);
+      };
+
+      checkboxCell.appendChild(checkbox);
+      taskCell.appendChild(taskText);
+      deleteCell.appendChild(deleteButton);
+
+      row.appendChild(checkboxCell);
+      row.appendChild(taskCell);
+      row.appendChild(deleteCell);
+
+      tableBody.appendChild(row);
+
+      taskInput.value = "";
+    }
+
+    function completeTask(checkbox) {
+      var row = checkbox.parentNode.parentNode;
+      var taskText = row.cells[1].children[0];
+
+      if (checkbox.checked) {
+        taskText.classList.add("completed");
+      } else {
+        taskText.classList.remove("completed");
+      }
+    }
+
+    function deleteItem(button) {
+      var answer = confirm("Are you sure you want to delete this task?");
+
+      if (answer === true) {
+        var row = button.parentNode.parentNode;
+        row.remove();
+      }
+    }
+  </script>
+
+</body>
+</html>
